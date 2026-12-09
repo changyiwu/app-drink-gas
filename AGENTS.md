@@ -47,6 +47,7 @@ Google Apps Script 飲料線上訂購系統，前端採用同層 `app-drink-cf/p
 - 任何 Agent、任何電腦：**開工先讀 `handoff.md`，收工必更新 `handoff.md`**
 - 修改共用檔案前先讀最新內容，避免覆蓋其他 Agent 的變更
 - 前端異動先修改 `tools/gas_app.js` 或來源專案，再執行 `tools/build_frontend.py` 產生 `Index.html`；不要直接手改生成檔。菜單、樣式、圖片的正本在 `app-drink-cf`，那邊改過就要回來重建一次
+- **推上 Apps Script 不要直接在本 repo 跑 `clasp push`**：線上的後端檔名是 `程式碼.js`、另有 `appsscript.json`（含 `webapp` 設定），本 repo 只有 `Code.gs`、沒有 manifest，直接推會刪掉線上的 manifest 與 `程式碼` 並多出 `Code`。做法：在暫存資料夾 `clasp clone-script <指令碼 ID>`（ID 記在 `handoff.md`）→ 比對 `程式碼.js` 與 `Code.gs` 相同 → 把重建好的 `Index.html` 複製進去 → `clasp push --force` → `clasp create-deployment -i <既有 deploymentId>` 更新同一個部署（網址不變；deploymentId 用 `list-deployments` 查）。Windows 的部署指令用 pwsh 跑，Git Bash 經 `npx.cmd` 傳參數會失敗
 - GAS 模板內的 JavaScript 字串避免直接出現 `<?`；需要該字元組合時分段串接，再以 GAS 模板實測編譯
 - 後端只有一張訂單表：新訂單的店家、容量與價格記在「飲料品項」欄；管理員清除會清掉所有店家的訂單，不能標成只清本頁
 - 所有回應與文件使用繁體中文；涉及檔案操作時回報完整產出位置

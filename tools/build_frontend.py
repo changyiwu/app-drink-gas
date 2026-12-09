@@ -1,4 +1,7 @@
-"""Bundle the sibling drink-ordering-gh frontend into GAS Index.html.
+"""Bundle the sibling app-drink-cf frontend (public/) into GAS Index.html.
+
+app-drink-cf is the master copy of the shared frontend (menu, styles, images);
+app-drink-fb receives copies via app-drink-cf/tools/sync_frontend.py.
 
 GAS HtmlService serves one HTML template here; CSS, menus and images must be
 embedded because Code.gs is intentionally unchanged.
@@ -11,7 +14,18 @@ import re
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT.parent / "drink-ordering-gh"
+SOURCE = ROOT.parent / "app-drink-cf" / "public"
+SOURCE_URL = "https://app-drink-cf.changyiwu.workers.dev/"
+SOURCE_FOOTER = "部署於 Cloudflare"
+if not SOURCE.is_dir():
+    raise SystemExit(f"找不到前端正本：{SOURCE}")
+
+
+def must_replace(text, old, new, name):
+    """來源改版時舊字串可能悄悄對不到；對不到就停，不要產出半調子的 Index.html。"""
+    if old not in text:
+        raise ValueError(f"{name} 裡找不到要替換的字串：{old[:60]}")
+    return text.replace(old, new)
 
 
 def read(name):
@@ -30,9 +44,9 @@ home = body_before_script("index.html")
 shop = body_before_script("shop.html")
 
 home = home.replace("shop.html?shop=", "?shop=")
-home = home.replace("開源於 GitHub Pages", "Google Apps Script 版本")
+home = must_replace(home, SOURCE_FOOTER, "Google Apps Script 版本", "index.html")
 shop = shop.replace('href="index.html"', 'href="?"')
-shop = shop.replace("開源於 GitHub Pages", "Google Apps Script 版本")
+shop = must_replace(shop, SOURCE_FOOTER, "Google Apps Script 版本", "shop.html")
 shop = re.sub(r'\s*<!-- 離線示範模式提示.*?</div>', '', shop, count=1, flags=re.S)
 shop = shop.replace('class="indicator-text">已連線', 'class="indicator-text">每 15 秒更新')
 shop = shop.replace('清除此店家的所有訂單', '清除所有店家的訂單')
@@ -42,7 +56,7 @@ shop = shop.replace('登入後才能刪除別人的訂單、或一次清除本�
 shop = shop.replace('登入後才能刪除別人的訂單、或一次清除所有店家訂單。一般訂購者不需要登入，也隨時可以刪除自己的訂單。', '輸入管理密碼後，將清除試算表中所有店家的訂單。一般訂購者可刪除自己的訂單。')
 shop = shop.replace('<span class="btn-text">登入</span>', '<span class="btn-text">清除全部訂單</span>')
 shop = shop.replace('密碼錯誤，請再試一次', '請輸入管理密碼')
-shop = shop.replace('<!-- Firebase Script SDK and App Script -->', '')
+shop = shop.replace('<!-- Firebase Script SDK and App Script -->', '').replace('<!-- Cloudflare API 前端 -->', '')
 shop = shop.replace('<!-- 主揪人專區：未登入只露出登入入口，登入成功後才出現清除全部訂單 -->', '<!-- GAS 管理員清除入口 -->')
 
 # The source's login-only tools would advertise permissions this backend lacks.
@@ -58,9 +72,9 @@ if end is None:
     raise ValueError('找不到來源管理工具區塊的結尾')
 shop = shop[:start] + shop[end:]
 
-home = home.replace('href="https://changyiwu.github.io/drink-ordering-gh/"', 'href="#" id="share-link"')
-home = home.replace('changyiwu.github.io/drink-ordering-gh', '目前 GAS 網頁網址')
-home = home.replace('src="images/qr_home.svg"', 'src="" data-qr-image')
+home = must_replace(home, f'href="{SOURCE_URL}"', 'href="#" id="share-link"', "index.html")
+home = must_replace(home, SOURCE_URL.split("//")[1].rstrip("/"), '目前 GAS 網頁網址', "index.html")
+home = must_replace(home, 'src="images/qr_home.svg"', 'src="" data-qr-image', "index.html")
 
 # An existing untagged GAS order cannot be assigned to one of the five shops.
 # Show it on the home page so migration does not hide old records.

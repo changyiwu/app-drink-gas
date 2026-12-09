@@ -1,4 +1,4 @@
-// The visual markup, menu and stylesheet are copied from drink-ordering-gh.
+// The visual markup, menu and stylesheet are bundled from app-drink-cf/public (the frontend master).
 // This adapter uses only the existing Code.gs endpoints and sheet columns.
 (function () {
   'use strict';

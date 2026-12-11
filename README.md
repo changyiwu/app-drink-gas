@@ -22,7 +22,7 @@
 在本專案資料夾執行：
 
 ```powershell
-& 'C:\Users\chang\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe' tools/build_frontend.py
+python tools/build_frontend.py
 ```
 
 腳本從同層 `drink-ordering-gh` 讀取頁面、`styles.css`、`menu_data.js` 與使用中的圖片，產生 GAS 可直接載入的單一 `Index.html`。GAS 網頁應用程式只需更新 `Index.html` 並重新部署；`Code.gs` 不需修改。`tools/gas_app.js` 是試算表介面轉接程式，會一併內嵌。
